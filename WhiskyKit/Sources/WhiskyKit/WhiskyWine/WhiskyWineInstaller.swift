@@ -16,6 +16,7 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+import CryptoKit
 import Foundation
 import SemanticVersion
 
@@ -35,20 +36,71 @@ public class WhiskyWineInstaller {
         return whiskyWineVersion() != nil
     }
 
-    public static func install(from: URL) {
-        do {
-            if !FileManager.default.fileExists(atPath: applicationFolder.path) {
-                try FileManager.default.createDirectory(at: applicationFolder, withIntermediateDirectories: true)
-            } else {
-                // Recreate it
-                try FileManager.default.removeItem(at: applicationFolder)
-                try FileManager.default.createDirectory(at: applicationFolder, withIntermediateDirectories: true)
-            }
+    /// Install the runtime from an already downloaded `WhiskyWineRuntime.wine` archive,
+    /// fetching the remaining smaller artifacts. `Libraries` is only replaced on success.
+    public static func install(from wineArchive: URL) async throws {
+        let fileManager = FileManager.default
+        defer { try? fileManager.removeItem(at: wineArchive) }
 
-            try Tar.untar(tarBall: from, toURL: applicationFolder)
-            try FileManager.default.removeItem(at: from)
-        } catch {
-            print("Failed to install WhiskyWine: \(error)")
+        try fileManager.createDirectory(at: applicationFolder, withIntermediateDirectories: true)
+        let staging = applicationFolder.appending(path: "Libraries.staging")
+        try? fileManager.removeItem(at: staging)
+        try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: staging) }
+
+        let extracted = staging.appending(path: "extracted")
+        try fileManager.createDirectory(at: extracted, withIntermediateDirectories: true)
+
+        try verify(file: wineArchive, artifact: WhiskyWineRuntime.wine)
+        try Tar.untar(tarBall: wineArchive, toURL: extracted)
+
+        let libraries = staging.appending(path: "Libraries")
+        try fileManager.createDirectory(at: libraries, withIntermediateDirectories: true)
+        try fileManager.moveItem(
+            at: extracted.appending(path: WhiskyWineRuntime.wineRootInArchive),
+            to: libraries.appending(path: "Wine")
+        )
+
+        let dxvkArchive = try await download(WhiskyWineRuntime.dxvk, into: staging)
+        try Tar.untar(tarBall: dxvkArchive, toURL: extracted)
+        try fileManager.moveItem(
+            at: extracted.appending(path: WhiskyWineRuntime.dxvkRootInArchive),
+            to: libraries.appending(path: "DXVK")
+        )
+
+        let winetricks = try await download(WhiskyWineRuntime.winetricks, into: staging)
+        try fileManager.moveItem(at: winetricks, to: libraries.appending(path: "winetricks"))
+        try fileManager.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: libraries.appending(path: "winetricks").path
+        )
+        let verbs = try await download(WhiskyWineRuntime.winetricksVerbs, into: staging)
+        try fileManager.moveItem(at: verbs, to: libraries.appending(path: "verbs.txt"))
+
+        let versionData = try PropertyListEncoder().encode(WhiskyWineVersion(version: WhiskyWineRuntime.version))
+        try versionData.write(to: libraries.appending(path: "WhiskyWineVersion").appendingPathExtension("plist"))
+
+        if fileManager.fileExists(atPath: libraryFolder.path) {
+            try fileManager.removeItem(at: libraryFolder)
+        }
+        try fileManager.moveItem(at: libraries, to: libraryFolder)
+    }
+
+    private static func download(_ artifact: RuntimeArtifact, into folder: URL) async throws -> URL {
+        let (temporary, response) = try await URLSession(configuration: .ephemeral).download(from: artifact.url)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw "Download of \(artifact.url.lastPathComponent) failed with HTTP \(http.statusCode)"
+        }
+        let destination = folder.appending(path: artifact.url.lastPathComponent)
+        try FileManager.default.moveItem(at: temporary, to: destination)
+        try verify(file: destination, artifact: artifact)
+        return destination
+    }
+
+    private static func verify(file: URL, artifact: RuntimeArtifact) throws {
+        let digest = try SHA256.hash(data: Data(contentsOf: file, options: .mappedIfSafe))
+            .map { String(format: "%02x", $0) }.joined()
+        guard digest == artifact.sha256 else {
+            throw "Checksum mismatch for \(artifact.url.lastPathComponent): expected \(artifact.sha256), got \(digest)"
         }
     }
 
@@ -61,41 +113,9 @@ public class WhiskyWineInstaller {
     }
 
     public static func shouldUpdateWhiskyWine() async -> (Bool, SemanticVersion) {
-        let versionPlistURL = "https://data.getwhisky.app/Wine/WhiskyWineVersion.plist"
-        let localVersion = whiskyWineVersion()
-
-        var remoteVersion: SemanticVersion?
-
-        if let remoteUrl = URL(string: versionPlistURL) {
-            remoteVersion = await withCheckedContinuation { continuation in
-                URLSession(configuration: .ephemeral).dataTask(with: URLRequest(url: remoteUrl)) { data, _, error in
-                    do {
-                        if error == nil, let data = data {
-                            let decoder = PropertyListDecoder()
-                            let remoteInfo = try decoder.decode(WhiskyWineVersion.self, from: data)
-                            let remoteVersion = remoteInfo.version
-
-                            continuation.resume(returning: remoteVersion)
-                            return
-                        }
-                        if let error = error {
-                            print(error)
-                        }
-                    } catch {
-                        print(error)
-                    }
-
-                    continuation.resume(returning: nil)
-                }.resume()
-            }
+        if let localVersion = whiskyWineVersion(), localVersion < WhiskyWineRuntime.version {
+            return (true, WhiskyWineRuntime.version)
         }
-
-        if let localVersion = localVersion, let remoteVersion = remoteVersion {
-            if localVersion < remoteVersion {
-                return (true, remoteVersion)
-            }
-        }
-
         return (false, SemanticVersion(0, 0, 0))
     }
 

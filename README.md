@@ -7,9 +7,24 @@
   [![](https://img.shields.io/discord/1115955071549702235?style=for-the-badge)](https://discord.gg/CsqAfs9CnM)
 </div>
 
-## Maintenance Notice
+## About this fork
 
-[Whisky is no longer actively maintained](https://docs.getwhisky.app/maintenance-notice). Apps and games may break at any time.
+Upstream [Whisky is no longer maintained](https://docs.getwhisky.app/maintenance-notice) and its Wine download host (`data.getwhisky.app`) is gone. This personal fork keeps it working:
+
+- The setup flow assembles the Wine runtime from pinned, SHA-256 verified upstream releases (see `WhiskyKit/Sources/WhiskyKit/WhiskyWine/WhiskyWineRuntime.swift`):
+  - [Gcenx/game-porting-toolkit](https://github.com/Gcenx/game-porting-toolkit) 3.0-3 (Wine 7.7 + Apple D3DMetal 3.0; subject to Apple's GPTK license)
+  - [Gcenx/DXVK-macOS](https://github.com/Gcenx/DXVK-macOS) v1.10.3-20230507
+  - [winetricks](https://github.com/Winetricks/winetricks) 20260125
+- Sparkle auto-updates are removed (the appcast is gone, and Sparkle's separately signed framework won't load in an ad-hoc signed build).
+
+Build and install (Xcode and Rosetta 2 required; ad-hoc signed):
+
+```sh
+scripts/build.sh            # builds and installs /Applications/Whisky.app
+scripts/build.sh --no-install
+```
+
+To change the runtime, update the URLs and checksums in `WhiskyWineRuntime.swift` and bump its `version`; existing installs are then offered the update.
 
 <img width="650" alt="Config" src="https://github.com/Whisky-App/Whisky/assets/42140194/d0a405e8-76ee-48f0-92b5-165d184a576b">
 
@@ -55,7 +70,6 @@ Whisky is possible thanks to the magic of several projects:
 - [msync](https://github.com/marzent/wine-msync) by marzent
 - [DXVK-macOS](https://github.com/Gcenx/DXVK-macOS) by Gcenx and doitsujin
 - [MoltenVK](https://github.com/KhronosGroup/MoltenVK) by KhronosGroup
-- [Sparkle](https://github.com/sparkle-project/Sparkle) by sparkle-project
 - [SemanticVersion](https://github.com/SwiftPackageIndex/SemanticVersion) by SwiftPackageIndex
 - [swift-argument-parser](https://github.com/apple/swift-argument-parser) by Apple
 - [SwiftTextTable](https://github.com/scottrhoyt/SwiftyTextTable) by scottrhoyt

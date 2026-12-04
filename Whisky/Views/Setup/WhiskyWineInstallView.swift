@@ -21,6 +21,7 @@ import WhiskyKit
 
 struct WhiskyWineInstallView: View {
     @State var installing: Bool = true
+    @State private var errorMessage: String?
     @Binding var tarLocation: URL
     @Binding var path: [SetupStage]
     @Binding var showSetup: Bool
@@ -39,6 +40,14 @@ struct WhiskyWineInstallView: View {
                     ProgressView()
                         .progressViewStyle(.circular)
                         .frame(width: 80)
+                } else if let errorMessage {
+                    Text(errorMessage)
+                        .font(.subheadline)
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
+                    Button("button.ok") {
+                        showSetup = false
+                    }
                 } else {
                     Image(systemName: "checkmark.circle")
                         .resizable()
@@ -52,7 +61,15 @@ struct WhiskyWineInstallView: View {
         .frame(width: 400, height: 200)
         .onAppear {
             Task.detached {
-                await WhiskyWineInstaller.install(from: tarLocation)
+                do {
+                    try await WhiskyWineInstaller.install(from: tarLocation)
+                } catch {
+                    await MainActor.run {
+                        errorMessage = error.localizedDescription
+                        installing = false
+                    }
+                    return
+                }
                 await MainActor.run {
                     installing = false
                 }

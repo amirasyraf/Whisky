@@ -27,6 +27,7 @@ struct WhiskyWineDownloadView: View {
     @State private var downloadTask: URLSessionDownloadTask?
     @State private var observation: NSKeyValueObservation?
     @State private var startTime: Date?
+    @State private var errorMessage: String?
     @Binding var tarLocation: URL
     @Binding var path: [SetupStage]
     var body: some View {
@@ -56,6 +57,11 @@ struct WhiskyWineDownloadView: View {
                         .font(.subheadline)
                         .monospacedDigit()
                     }
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(.red)
+                    }
                 }
                 .padding(.horizontal)
                 Spacer()
@@ -65,13 +71,33 @@ struct WhiskyWineDownloadView: View {
         .frame(width: 400, height: 200)
         .onAppear {
             Task {
-                if let url: URL = URL(string: "https://data.getwhisky.app/Wine/Libraries.tar.gz") {
-                    downloadTask = URLSession(configuration: .ephemeral).downloadTask(with: url) { url, _, _ in
+                do {
+                    let url = WhiskyWineRuntime.wine.url
+                    let session = URLSession(configuration: .ephemeral)
+                    downloadTask = session.downloadTask(with: url) { url, response, error in
+                        // The temporary file is deleted once this handler returns, so move it now
+                        var result: Result<URL, Error>
+                        if let error = error {
+                            result = .failure(error)
+                        } else if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                            result = .failure("Wine download failed with HTTP \(http.statusCode)")
+                        } else if let url = url {
+                            let destination = FileManager.default.temporaryDirectory
+                                .appending(path: UUID().uuidString)
+                                .appendingPathExtension("tar.xz")
+                            result = Result { try FileManager.default.moveItem(at: url, to: destination) }
+                                .map { destination }
+                        } else {
+                            result = .failure("Wine download produced no file")
+                        }
                         Task.detached {
                             await MainActor.run {
-                                if let url = url {
-                                    tarLocation = url
+                                switch result {
+                                case .success(let location):
+                                    tarLocation = location
                                     proceed()
+                                case .failure(let error):
+                                    errorMessage = error.localizedDescription
                                 }
                             }
                         }
