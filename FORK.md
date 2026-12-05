@@ -1,0 +1,21 @@
+# About this fork
+
+This is a personal, AI-maintained fork of [frankea/Whisky](https://github.com/frankea/Whisky), the active community continuation of the archived [Whisky-App/Whisky](https://github.com/Whisky-App/Whisky). The goal is to run as many Windows games as possible on Apple Silicon with free, open-source tooling.
+
+It tracks frankea's `main` and carries only a small set of personal changes on top:
+
+- **Sparkle auto-update checks off** (`SUEnableAutomaticChecks` is false in `Whisky/Info.plist`). frankea's update feed would replace this build with theirs. Update by syncing with frankea and rebuilding (see `AGENTS.md`). Don't use "Check for Updates".
+- **Telemetry off** (`PostHogProjectToken` is empty in `Whisky/Info.plist`, which disables PostHog entirely, even if the consent prompt is accepted).
+- **`scripts/build-local.sh`** builds an ad-hoc signed Release with hardened runtime off and installs it to `/Applications/Whisky.app`.
+- **`AGENTS.md`** and this file.
+
+Everything else (the Wine engine download, Apple Game Porting Toolkit import for D3DMetal/DirectX 12, DXMT/DXVK, launchers, bottle import from the original Whisky) is frankea's work; see `README.md`.
+
+The pre-frankea version of this fork (Wine runtime built from CrossOver source, see its `Runtime/build.sh`) is preserved on the `archive/pre-frankea` branch.
+
+## Using it
+
+1. Run `scripts/build-local.sh` (Xcode 26+, SwiftLint).
+2. Open Whisky. First run installs Rosetta if needed and downloads the Wine engine (~480 MB).
+3. Bottles from the original Whisky (`~/Library/Containers/com.isaacmarovitz.Whisky`) can be imported; see the app's bottle import.
+4. DirectX 12: get Apple's Game Porting Toolkit and import it under **Settings → Game Porting Toolkit**. D3DMetal is Apple's closed-source software, licensed for use on your own Mac only, so it's imported locally and never stored in this repository.

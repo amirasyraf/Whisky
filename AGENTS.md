@@ -1,0 +1,46 @@
+# AGENTS.md
+
+Personal fork of [frankea/Whisky](https://github.com/frankea/Whisky) (GPL-3.0), maintained by AI agents for one user. Goal: run as many Windows games as possible on Apple Silicon Macs with free, open-source components only. Never require or bundle CrossOver (paid) binaries. Read `FORK.md` for what this fork changes and why.
+
+## Critical instructions
+
+1. **Always commit and push finished work.** When an implementation is done and verified, commit it to `main` and push to `origin` in the same task. The user has granted standing authorization for this; don't ask again. Never leave verified work uncommitted or unpushed, and never push unverified work. Because `main` is periodically rebased onto frankea (see "Syncing with frankea"), pushing `main` after a sync needs `git push --force-with-lease origin main`; that is authorized for `main` only, and only right after a verified sync. Otherwise never force-push or rewrite remotes, and report push failures instead of working around them.
+2. **Documentation is living and must always be current.** Every change updates the affected docs in the same commit: this `AGENTS.md`, `FORK.md` and code comments. That includes new pitfalls, changed versions, new workflows and anything you learned that the next agent needs. Remove or correct stale statements when you notice them, even when they're unrelated to your current change. A change with outdated docs is not done.
+3. **Keep the fork's delta small.** Every line we change in frankea's files is a future merge conflict. Prefer new files (like `FORK.md`, `scripts/build-local.sh`) over edits to upstream files, keep necessary upstream edits minimal and listed in `FORK.md`, and keep our changes as a few clean commits on top of frankea's `main`. Fixes that would benefit everyone belong upstream: propose a frankea pull request to the user instead of carrying them here.
+
+## Remotes and branches
+
+- `origin`: the user's fork, `git@github.com:amirasyraf/Whisky.git`. `main` is frankea's `main` plus our commits on top.
+- `frankea`: `git@github.com:frankea/Whisky.git`, the upstream we track.
+- `upstream`: the archived original `Whisky-App/Whisky`, for history only.
+- `archive/pre-frankea` (on `origin`): the fork before it moved onto frankea, including the self-built CrossOver-source Wine runtime (`Runtime/build.sh`). Don't delete it.
+
+## Syncing with frankea
+
+1. `git fetch frankea` and review what changed (`git log --oneline main..frankea/main`, plus `CHANGELOG.md`).
+2. `git rebase frankea/main`, resolving conflicts in favour of frankea's code except for the deliberate changes listed in `FORK.md`.
+3. Verify (below), update `FORK.md`/`AGENTS.md` if anything moved, then `git push --force-with-lease origin main`.
+
+## Project layout (frankea's)
+
+- `Whisky/`: SwiftUI app. `WhiskyKit/`: core Swift package (bottles, Wine process and environment, engine download in `WhiskyWine/`, Game Porting Toolkit import in `WhiskyWine/GPTKImporter*.swift`). `WhiskyCmd/`: `whisky` CLI. `WhiskyThumbnail/`, `WhiskyUITests/`.
+- The Wine engine is a prebuilt `Libraries.tar.gz` downloaded on first run and verified by SHA-256 from frankea's version feed (`WhiskyKit/Sources/WhiskyKit/Utils/DistributionConfig.swift`). Engines are built by [dappermint/winecx-gptk](https://github.com/dappermint/winecx-gptk): Wine with CrossOver's Mac changes, DXVK, DXMT and the hooks D3DMetal needs.
+- The bundle ID is `com.franke.Whisky`: the engine lives in `~/Library/Application Support/com.franke.Whisky/Libraries`, bottles in `~/Library/Containers/com.franke.Whisky/Bottles`. Bottles from the original Whisky (`com.isaacmarovitz.Whisky`) can be imported (`LegacyBottleImport.swift`).
+- frankea's own docs are in `docs/` and `CONTRIBUTING.md`. Read them before changing an area.
+
+## Build and verify
+
+- Prerequisites: Xcode 26+, Rosetta 2, SwiftLint (the build fails without it), SwiftFormat for `swiftformat --lint .` (CONTRIBUTING pins 0.58.7; note any version mismatch).
+- `scripts/build-local.sh` builds and installs `/Applications/Whisky.app` (`--no-install` to only build). There is no Apple signing identity on this Mac, so builds are ad-hoc signed with hardened runtime off.
+- Before pushing code changes: `swiftlint lint --strict`, `swift test --package-path WhiskyKit`, `scripts/build-local.sh`, then launch the app and check `~/Library/Logs/DiagnosticReports/Whisky-*.ips` for new crashes. For behaviour changes, exercise the feature (screenshots work: Ghostty has Screen Recording permission).
+- Game-level checks: Steam in a bottle (sign-in window must render), then the actual game. Run long jobs (builds, downloads, Wine sessions) in the background.
+
+## Known pitfalls
+
+- **Ad-hoc builds and embedded frameworks:** with hardened runtime on, library validation refuses frameworks signed by another team (Sparkle, PostHog), and the app dies at launch with dyld "different Team IDs". `scripts/build-local.sh` turns hardened runtime off for this reason.
+- **Sparkle would replace the fork:** the feed points at frankea's signed releases (same bundle ID). Keep automatic checks off; never use "Check for Updates".
+- **D3DMetal needs a matching Wine.** Apple's D3DMetal patches Wine's internals when it loads, so it only works on Wine builds carrying CrossOver's changes plus fixes like winecx-gptk's. Copying Game Porting Toolkit files into a plain CrossOver-source build crashed in this fork's earlier attempt (`archive/pre-frankea`). Use frankea's engine and importer.
+- **Apple's license:** Game Porting Toolkit / D3DMetal may be used on the user's own Mac but not redistributed. Never commit, publish or upload it, or a runtime containing it.
+- **Rosetta:** the whole x86 Wine stack depends on Rosetta 2, which Apple is winding down after macOS 27. Track this as a long-term risk.
+- Kernel-level anti-cheat games won't run under any Wine; don't spend effort there.
+- Never use the `question` tool in this environment; ask the user in plain text.
