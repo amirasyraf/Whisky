@@ -46,6 +46,15 @@ struct PerformanceConfigSection: View {
                         .foregroundColor(.secondary)
                 }
             }
+            Toggle(isOn: $bottle.settings.gameMode) {
+                VStack(alignment: .leading) {
+                    Text("config.gameMode")
+                    Text(GameMode.isAvailable ? "config.gameMode.info" : "config.gameMode.unavailable")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .disabled(!GameMode.isAvailable)
             vcRedistRow
         }
         .task(id: bottle.url) {

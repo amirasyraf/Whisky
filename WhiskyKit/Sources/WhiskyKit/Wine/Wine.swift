@@ -369,6 +369,7 @@ public class Wine {
         // grace window before standing down, so it wants the smallest gap it can
         // get between itself and the program it is bridging for.
         DiscordIntegration.shared.programLaunching(url, bottle: bottle)
+        await GameMode.programLaunching(bottle: bottle)
 
         let session = ProgramSession(onOutput: onOutput)
         var exitCode: Int32 = 0

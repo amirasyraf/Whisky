@@ -35842,6 +35842,54 @@
         }
       }
     },
+    "config.gameMode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force Game Mode"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force Game Mode"
+          }
+        }
+      }
+    },
+    "config.gameMode.info" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns macOS Game Mode on while programs in this bottle run, then back to automatic. Gives the game priority and lowers Bluetooth latency for controllers and AirPods. macOS doesn't turn it on for Windows games by itself."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns macOS Game Mode on while programs in this bottle run, then back to automatic. Gives the game priority and lowers Bluetooth latency for controllers and AirPods. macOS doesn't turn it on for Windows games by itself."
+          }
+        }
+      }
+    },
+    "config.gameMode.unavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requires Xcode, which provides Apple's gamepolicyctl tool."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requires Xcode, which provides Apple's gamepolicyctl tool."
+          }
+        }
+      }
+    },
     "config.inspect" : {
       "localizations" : {
         "ar" : {

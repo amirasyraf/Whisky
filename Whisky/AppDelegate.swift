@@ -66,6 +66,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             sessionStore.setLaunchSession(ProcessRegistry.shared.lastLaunch(for: bottleURL) != nil, for: bottleURL)
         }
 
+        // Undo a Game Mode policy a watcher that never finished left forced on
+        GameMode.reconcile()
+
         // Stop what a crashed or force-quit previous run left running
         Task {
             await self.sweepStrandedProcesses()

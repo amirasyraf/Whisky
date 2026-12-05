@@ -575,6 +575,13 @@ public struct BottleSettings: Codable, Equatable {
         set { performanceConfig.disableAppNap = newValue }
     }
 
+    /// Whether launches from this bottle force macOS Game Mode on until the
+    /// bottle stops running. See ``GameMode``.
+    public var gameMode: Bool {
+        get { performanceConfig.gameMode }
+        set { performanceConfig.gameMode = newValue }
+    }
+
     // MARK: - Launcher compatibility settings
 
     /// Whether launcher compatibility mode is enabled.

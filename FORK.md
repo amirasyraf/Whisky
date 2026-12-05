@@ -7,6 +7,7 @@ It tracks frankea's `main` and carries only a small set of personal changes on t
 - **Sparkle auto-update checks off** (`SUEnableAutomaticChecks` is false in `Whisky/Info.plist`). frankea's update feed would replace this build with theirs. Update by syncing with frankea and rebuilding (see `AGENTS.md`). Don't use "Check for Updates".
 - **Telemetry off** (`PostHogProjectToken` is empty in `Whisky/Info.plist`, which disables PostHog entirely, even if the consent prompt is accepted).
 - **`scripts/build-local.sh`** builds an ad-hoc signed Release with hardened runtime off and installs it to `/Applications/Whisky.app`.
+- **Force Game Mode** (bottle Config → Performance, off by default). macOS never turns Game Mode on for Wine games by itself, so this forces it on with Apple's `gamepolicyctl` (needs Xcode) while the bottle runs, then sets it back to automatic. Logic and watcher in the new `WhiskyKit/Sources/WhiskyKit/Whisky/GameMode.swift` (tests in `GameModeTests.swift`); small upstream edits in `BottlePerformanceConfig.swift`, `BottleSettings.swift` (`gameMode`), `Wine.swift` (launch hook next to Discord's), `Whisky/AppDelegate.swift` (`GameMode.reconcile()` at launch), `Whisky/Views/Bottle/PerformanceConfigSection.swift` (toggle) and three `config.gameMode*` English/en-GB strings in `Whisky/Localizable.xcstrings`. A candidate for a frankea pull request.
 - **`AGENTS.md`** and this file.
 
 Everything else (the Wine engine download, Apple Game Porting Toolkit import for D3DMetal/DirectX 12, DXMT/DXVK, launchers, bottle import from the original Whisky) is frankea's work; see `README.md`.
@@ -15,6 +16,7 @@ The pre-frankea version of this fork (Wine runtime built from CrossOver source, 
 
 ## Known issues
 
+- **App shortcuts ignore a program's saved Arguments** (frankea bug): shortcuts run `WhiskyCmd run <bottle> <exe>`, and the CLI passes only the arguments on its own command line (`Program.launch(args:)`), while the app uses `settings.arguments`. Workaround: append `-- <args>` to the `exec` line in the shortcut's `Contents/MacOS/launch` (done for `~/Applications/Deadly Days.app`, `-- -dx12`; regenerating the shortcut drops it).
 - **Repack installers stuck at "Unpacking…"** (FreeArc-based Inno Setup installers): an engine bug on macOS, not fixed in Whisky's current engine. See "FreeArc installers" in `AGENTS.md` for the cause and a working workaround.
 
 ## Using it
