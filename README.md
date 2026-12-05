@@ -11,7 +11,13 @@
 
 Upstream [Whisky is no longer maintained](https://docs.getwhisky.app/maintenance-notice) and its Wine download host (`data.getwhisky.app`) is gone. This personal fork keeps it working:
 
-- The setup flow assembles the Wine runtime from pinned, SHA-256 verified upstream releases (see `WhiskyKit/Sources/WhiskyKit/WhiskyWine/WhiskyWineRuntime.swift`):
+- **Recommended runtime: build modern Wine from source.** `Runtime/build.sh` (adapted from [Bourbon](https://github.com/imichaelnorris/Bourbon)) builds Wine from CodeWeavers' open-source CrossOver 26.3 code, with a patch so Steam's window isn't black, and installs it into Whisky's `Libraries` folder (the previous one is kept as `~/Library/Application Support/Whisky-Libraries-previous`). This is required for the current 64-bit Steam client, which crashes on Wine 7.7. Launch Windows Steam with the arguments `-cef-disable-gpu -cef-disable-gpu-compositing`; without them its window stays black. Quit Whisky and any running Windows programs first:
+
+  ```sh
+  Runtime/build.sh
+  ```
+
+- **Fallback runtime:** if no runtime is installed, the setup flow downloads Wine 7.7 from pinned, SHA-256 verified upstream releases (see `WhiskyKit/Sources/WhiskyKit/WhiskyWine/WhiskyWineRuntime.swift`). It works for older games but not current Steam:
   - [Gcenx/game-porting-toolkit](https://github.com/Gcenx/game-porting-toolkit) 3.0-3 (Wine 7.7 + Apple D3DMetal 3.0; subject to Apple's GPTK license)
   - [Gcenx/DXVK-macOS](https://github.com/Gcenx/DXVK-macOS) v1.10.3-20230507
   - [winetricks](https://github.com/Winetricks/winetricks) 20260125
