@@ -13,6 +13,10 @@ Everything else (the Wine engine download, Apple Game Porting Toolkit import for
 
 The pre-frankea version of this fork (Wine runtime built from CrossOver source, see its `Runtime/build.sh`) is preserved on the `archive/pre-frankea` branch.
 
+## Known issues
+
+- **Repack installers stuck at "Unpacking…"** (FreeArc-based Inno Setup installers): an engine bug on macOS, not fixed in Whisky's current engine. See "FreeArc installers" in `AGENTS.md` for the cause and a working workaround.
+
 ## Using it
 
 1. Run `scripts/build-local.sh` (Xcode 26+, SwiftLint).
