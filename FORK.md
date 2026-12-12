@@ -19,6 +19,19 @@ The pre-frankea version of this fork (Wine runtime built from CrossOver source, 
 - **App shortcuts ignore a program's saved Arguments** (frankea bug): shortcuts run `WhiskyCmd run <bottle> <exe>`, and the CLI passes only the arguments on its own command line (`Program.launch(args:)`), while the app uses `settings.arguments`. Workaround: append `-- <args>` to the `exec` line in the shortcut's `Contents/MacOS/launch` (done for `~/Applications/Deadly Days.app`, `-- -dx12`; regenerating the shortcut drops it).
 - **Repack installers stuck at "Unpacking…"** (FreeArc-based Inno Setup installers): an engine bug on macOS, not fixed in Whisky's current engine. See "FreeArc installers" in `AGENTS.md` for the cause and a working workaround.
 
+## Open items (not started; the user decides)
+
+- Offer **Force Game Mode** and a fix for **shortcuts ignoring saved Arguments** to frankea as pull requests (would shrink this fork's delta).
+- File the macOS FreeArc/large-address-aware memory bug upstream on `frankea/winecx-gptk` (public issue under the user's GitHub account; keep it to the technical bug and WineHQ bug 59472's test case, no mention of games or repacks).
+- Add **automatic `-dx12` for Unreal Engine 5 games** when Recommended picks D3DMetal (see "Unreal Engine 5" in `AGENTS.md`); also a frankea pull request candidate.
+- Optionally build our own Wine engine from `dappermint/winecx` + the `winecx-gptk` recipe instead of downloading frankea's (a few hours of work plus 15–30 min per rebuild); not started.
+
+## Set up on this Mac, outside git
+
+- **Engine:** WhiskyWine 4.8.11 (Wine 11.19), updated through the in-app prompt; D3DMetal 3.0 redeployed into it automatically. Sparkle being off only covers the app: engine update prompts still appear. Read frankea's release notes, then accept.
+- **Deadly Days: Roadtrip** (bottle "Deadly Days - Roadtrip", UE 5.8, installed with the FreeArc workaround): Recommended backend, program Arguments `-dx12`, Force Game Mode on, VC++ 14.52 runtimes from Microsoft, DualShock 4 fix (`WineBus\Devices\054c` `Hidraw`=0). The game's own settings are in true fullscreen, 60 FPS cap. Launch it from the Whisky bottle page or `~/Applications/Deadly Days.app` (hand-edited with `-- -dx12`; lost if recreated).
+- **Steam bottle** (imported from the original Whisky): Recommended backend, so Steam's UI gets DXVK.
+
 ## Using it
 
 1. Run `scripts/build-local.sh` (Xcode 26+, SwiftLint).
