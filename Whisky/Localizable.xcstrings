@@ -37078,6 +37078,38 @@
         }
       }
     },
+    "config.performanceOverlay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance Overlay"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance Overlay"
+          }
+        }
+      }
+    },
+    "config.performanceOverlay.info" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows CPU and GPU load, temperatures, memory, fan speeds and power in the top left while a game from this bottle is in front. Works with every graphics backend. For frame rate, also turn on the Metal HUD."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows CPU and GPU load, temperatures, memory, fan speeds and power in the top left while a game from this bottle is in front. Works with every graphics backend. For frame rate, also turn on the Metal HUD."
+          }
+        }
+      }
+    },
     "config.regedit" : {
       "localizations" : {
         "ar" : {

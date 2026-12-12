@@ -55,6 +55,14 @@ struct PerformanceConfigSection: View {
                 }
             }
             .disabled(!GameMode.isAvailable)
+            Toggle(isOn: $bottle.settings.performanceOverlay) {
+                VStack(alignment: .leading) {
+                    Text("config.performanceOverlay")
+                    Text("config.performanceOverlay.info")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
             vcRedistRow
         }
         .task(id: bottle.url) {

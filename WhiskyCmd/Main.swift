@@ -60,7 +60,8 @@ struct Whisky: AsyncParsableCommand {
             Games.self,
             Launch.self,
             Shortcut.self,
-            Shellenv.self
+            Shellenv.self,
+            Overlay.self
             /* Install.self,
              Uninstall.self */
         ]
@@ -504,6 +505,20 @@ extension Whisky {
 
             let envCmd = Wine.generateTerminalEnvironmentCommand(bottle: bottle)
             print(envCmd)
+        }
+    }
+
+    /// Started by a launch from a bottle with the performance overlay on; see ``PerformanceOverlay``.
+    struct Overlay: AsyncParsableCommand {
+        static let configuration = CommandConfiguration(
+            abstract: "Show the performance overlay until a bottle stops.", shouldDisplay: false
+        )
+
+        @Argument(help: "Path of the bottle") var bottlePath: String
+
+        @MainActor
+        mutating func run() async throws {
+            PerformanceOverlay.run(bottleURL: URL(filePath: bottlePath))
         }
     }
 

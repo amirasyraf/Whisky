@@ -582,6 +582,13 @@ public struct BottleSettings: Codable, Equatable {
         set { performanceConfig.gameMode = newValue }
     }
 
+    /// Whether launches from this bottle show CPU, GPU, temperatures, fans and
+    /// power over the game. See ``PerformanceOverlay``.
+    public var performanceOverlay: Bool {
+        get { performanceConfig.performanceOverlay }
+        set { performanceConfig.performanceOverlay = newValue }
+    }
+
     // MARK: - Launcher compatibility settings
 
     /// Whether launcher compatibility mode is enabled.
