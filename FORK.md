@@ -7,8 +7,10 @@ It tracks frankea's `main` and carries only a small set of personal changes on t
 - **Sparkle auto-update checks off** (`SUEnableAutomaticChecks` is false in `Whisky/Info.plist`). frankea's update feed would replace this build with theirs. Update by syncing with frankea and rebuilding (see `AGENTS.md`). Don't use "Check for Updates".
 - **Telemetry off** (`PostHogProjectToken` is empty in `Whisky/Info.plist`, which disables PostHog entirely, even if the consent prompt is accepted).
 - **`scripts/build-local.sh`** builds an ad-hoc signed Release with hardened runtime off and installs it to `/Applications/Whisky.app`.
-- **Force Game Mode** (bottle Config → Performance, off by default). macOS never turns Game Mode on for Wine games by itself, so this forces it on with Apple's `gamepolicyctl` (needs Xcode) while the bottle runs, then sets it back to automatic. Logic and watcher in the new `WhiskyKit/Sources/WhiskyKit/Whisky/GameMode.swift` (tests in `GameModeTests.swift`); small upstream edits in `BottlePerformanceConfig.swift`, `BottleSettings.swift` (`gameMode`), `Wine.swift` (launch hook next to Discord's), `Whisky/AppDelegate.swift` (`GameMode.reconcile()` at launch), `Whisky/Views/Bottle/PerformanceConfigSection.swift` (toggle) and three `config.gameMode*` English/en-GB strings in `Whisky/Localizable.xcstrings`. A candidate for a frankea pull request.
+- **Force Game Mode** (bottle Config → Performance, off by default). macOS never turns Game Mode on for Wine games by itself, so this forces it on with Apple's `gamepolicyctl` (needs Xcode) while the bottle runs, then sets it back to automatic. Logic and watcher in the new `WhiskyKit/Sources/WhiskyKit/Whisky/GameMode.swift` (tests in `GameModeTests.swift`); small upstream edits in `BottlePerformanceConfig.swift`, `BottleSettings.swift` (`gameMode`), `Wine.swift` (launch hook next to Discord's), `Whisky/AppDelegate.swift` (`GameMode.reconcile()` at launch), `Whisky/Views/Bottle/PerformanceConfigSection.swift` (toggle) and three `config.gameMode*` English/en-GB strings in `Whisky/Localizable.xcstrings`.
 - **`AGENTS.md`** and this file.
+
+This fork never contributes back: nothing here is sent to frankea or any other upstream (see `AGENTS.md`).
 
 Everything else (the Wine engine download, Apple Game Porting Toolkit import for D3DMetal/DirectX 12, DXMT/DXVK, launchers, bottle import from the original Whisky) is frankea's work; see `README.md`.
 
@@ -21,9 +23,8 @@ The pre-frankea version of this fork (Wine runtime built from CrossOver source, 
 
 ## Open items (not started; the user decides)
 
-- Offer **Force Game Mode** and a fix for **shortcuts ignoring saved Arguments** to frankea as pull requests (would shrink this fork's delta).
-- File the macOS FreeArc/large-address-aware memory bug upstream on `frankea/winecx-gptk` (public issue under the user's GitHub account; keep it to the technical bug and WineHQ bug 59472's test case, no mention of games or repacks).
-- Add **automatic `-dx12` for Unreal Engine 5 games** when Recommended picks D3DMetal (see "Unreal Engine 5" in `AGENTS.md`); also a frankea pull request candidate.
+- Fix **shortcuts ignoring a program's saved Arguments** in this fork (currently a hand edit of the shortcut's `launch` script).
+- Add **automatic `-dx12` for Unreal Engine 5 games** when Recommended picks D3DMetal (see "Unreal Engine 5" in `AGENTS.md`).
 - Optionally build our own Wine engine from `dappermint/winecx` + the `winecx-gptk` recipe instead of downloading frankea's (a few hours of work plus 15–30 min per rebuild); not started.
 
 ## Set up on this Mac, outside git
